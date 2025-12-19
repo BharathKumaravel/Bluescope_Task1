@@ -4,17 +4,21 @@ import jakarta.persistence.GeneratedValue;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
 
+import java.util.List;
+
 @Data
-public class Beni {
-    @Id
-    @GeneratedValue
-    private Long userId;
+public class Bene {
+    private int id;
     private String corpCrn;
     private String userCrn;
     private String favFlag;
-    private long mobile;
+    private Long mobile;
     private String emailId;
     private boolean selfAccountFlag;
-    private Accounts accounts;
+    private List<Accounts> accounts;
 
 }
+
+
+
+

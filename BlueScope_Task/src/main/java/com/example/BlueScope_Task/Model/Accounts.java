@@ -1,11 +1,12 @@
 package com.example.BlueScope_Task.Model;
 
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 @Data
 public class Accounts {
 
-    private Long userId;
     private String accountNumber;
     private String accountName;
     private String bankName;
@@ -15,4 +16,6 @@ public class Accounts {
     private double dailyTxnAmountLimit;
     private int dailyTxnCountAllowed;
 
+
 }
+
