@@ -7,11 +7,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Repository
 public class BeneficiaryRepo
@@ -25,27 +28,29 @@ public class BeneficiaryRepo
     String userName;
     @Value("${spring.datasource.password}")
     String password;
+    final Logger log= LoggerFactory.getLogger(BeneficiaryRepo.class);
+
 @Transactional
     public String insertBeneficiary(Bene req) throws SQLException
     {
 
-        final Logger log= LoggerFactory.getLogger(BeneficiaryRepo.class);
+
         Connection con = DriverManager.getConnection(url,userName,password);
         con.setAutoCommit(false);
 
       try{
         String queryToAddValue = "insert into Beneficiary(corpCrn ,userCrn ,favFlag,mobile ,emailId ,selfAccountFlag) values(?,?,?,?,?,?)";
-        PreparedStatement ps = con.prepareStatement(queryToAddValue,Statement.RETURN_GENERATED_KEYS);
+        PreparedStatement ps1 = con.prepareStatement(queryToAddValue,Statement.RETURN_GENERATED_KEYS);
 
-        ps.setString(1, req.getCorpCrn());
-        ps.setString(2, req.getUserCrn());
-        ps.setString(3, req.getFavFlag());
-        ps.setLong(4, req.getMobile());
-        ps.setString(5, req.getEmailId());
-        ps.setBoolean(6, req.isSelfAccountFlag());
-        int rowsAffected = ps.executeUpdate();
+        ps1.setString(1, req.getCorpCrn());
+        ps1.setString(2, req.getUserCrn());
+        ps1.setString(3, req.getFavFlag());
+        ps1.setLong(4, req.getMobile());
+        ps1.setString(5, req.getEmailId());
+        ps1.setBoolean(6, req.isSelfAccountFlag());
+        int rowsAffected = ps1.executeUpdate();
 
-        ResultSet re= ps.getGeneratedKeys();
+        ResultSet re= ps1.getGeneratedKeys();
         re.next();
         int total=re.getInt(1);
         
@@ -75,8 +80,71 @@ public class BeneficiaryRepo
           con.rollback();
           return "Give the Fields correctly";
       }
+      finally {
+          con.close();
+      }
     }
 
+    public List<Object>  getBene() throws SQLException {
+           Connection con =DriverManager.getConnection(url,userName,password);
+           String queryToGetAccount ="select * from account";
+           Statement s = con.createStatement();
+           ResultSet r = s.executeQuery(queryToGetAccount);
+           List<Accounts> accList = new ArrayList<>();
+           while(r.next())
+           {
+               Accounts acc =new Accounts();
+               acc.setBeni_id(r.getInt("beni_id"));
+               acc.setAccountNumber(r.getString("accountNumber"));
+               acc.setAccountName(r.getString("accountName"));
+               acc.setBankName(r.getString("bankName"));
+               acc.setIfsc(r.getString("ifsc"));
+               acc.setDefaultAccountFlag(r.getString("defaultAccountFlag"));
+               acc.setPerTxnAmountLimit(r.getDouble("perTxnAmountLimit"));
+               acc.setDailyTxnAmountLimit(r.getDouble("dailyTxnAmountLimit"));
+               acc.setDailyTxnCountAllowed(r.getInt("dailyTxnCountAllowed"));
+               accList.add(acc);
+           }
+
+           //return accList;
+
+           String queryToGetBene ="select * from Beneficiary";
+
+           Statement statement = con.createStatement();
+           ResultSet rs= statement.executeQuery(queryToGetBene);
+           List<Object> beneList =new ArrayList<>();
+           while(rs.next())
+        {   int id=rs.getInt("beni_id");
+            Bene bene = new Bene();
+            bene.setId(rs.getInt("beni_id"));
+            bene.setUserCrn(rs.getString("userCrn"));
+            bene.setMobile(rs.getLong("mobile"));
+            bene.setEmailId(rs.getString("emailId"));
+            bene.setCorpCrn(rs.getString("corpCrn"));
+            bene.setFavFlag(rs.getString("favFlag"));
+            bene.setSelfAccountFlag(rs.getBoolean("selfAccountFlag"));
+            List<Accounts> l=new ArrayList<>();
+            for(Accounts ac : accList)
+            {
+
+                if(ac.getBeni_id()==id)
+                {
+                   l.add(ac);
+                }
+            }
+            bene.setAccounts(l);
+            beneList.add(bene);
+
+        }
+
+
+            return beneList;
+
+
+
+
+
+    }
 
 }
 

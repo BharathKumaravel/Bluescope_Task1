@@ -5,20 +5,23 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.sql.SQLException;
+import java.util.List;
 
 
 @Service
-public class BeniService {
+public class BeneService {
 
     @Autowired
     private BeneficiaryRepo beneficiaryRepo;
 
 
 
-    @Transactional
+
     public String addBene(Bene request) throws SQLException{
         return beneficiaryRepo.insertBeneficiary(request);
+    }
 
-
+    public List<Object>  getBene() throws Exception{
+       return beneficiaryRepo.getBene();
     }
 }

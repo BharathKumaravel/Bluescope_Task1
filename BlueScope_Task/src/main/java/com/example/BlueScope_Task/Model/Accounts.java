@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class Accounts {
-
+    private int beni_id;
     private String accountNumber;
     private String accountName;
     private String bankName;
