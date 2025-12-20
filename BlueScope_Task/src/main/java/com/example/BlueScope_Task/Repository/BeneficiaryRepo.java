@@ -35,7 +35,7 @@ public class BeneficiaryRepo
 
 
         String queryToAddValue = "insert into Beneficiary(corpCrn ,userCrn ,favFlag,mobile ,emailId ,selfAccountFlag) values(?,?,?,?,?,?)";
-        PreparedStatement ps1 = con.prepareStatement(queryToAddValue);
+        PreparedStatement ps1 = con.prepareStatement(queryToAddValue,Statement.RETURN_GENERATED_KEYS);
 
         ps1.setString(1, req.getCorpCrn());
         ps1.setString(2, req.getUserCrn());
@@ -45,10 +45,9 @@ public class BeneficiaryRepo
         ps1.setBoolean(6, req.isSelfAccountFlag());
         int rowsAffected = ps1.executeUpdate();
 
-
-        String queryToGetLastInsertedBeniId =  "select beni_id from Beneficiary order by beni_id desc limit 1";
-        int total = jdbcTemplate.queryForObject(queryToGetLastInsertedBeniId, Integer.class);
-
+        ResultSet re= ps1.getGeneratedKeys();
+        re.next();
+        int total=re.getInt(1);
 
 
         for (Accounts acc : req.getAccounts()) {
