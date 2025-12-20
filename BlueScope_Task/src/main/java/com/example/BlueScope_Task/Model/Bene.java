@@ -1,9 +1,6 @@
 package com.example.BlueScope_Task.Model;
 
-import jakarta.persistence.GeneratedValue;
 import lombok.Data;
-import org.springframework.data.annotation.Id;
-
 import java.util.List;
 
 @Data

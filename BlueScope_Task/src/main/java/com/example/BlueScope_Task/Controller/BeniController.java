@@ -1,5 +1,4 @@
 package com.example.BlueScope_Task.Controller;
-
 import com.example.BlueScope_Task.Model.Bene;
 import com.example.BlueScope_Task.Service.BeniService;
 import org.springframework.beans.factory.annotation.Autowired;
